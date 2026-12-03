@@ -420,6 +420,8 @@
 
       <div class="actions">
         <button class="btn-sub btn-copy" id="btn-copy" type="button">결과 복사해서 공유하기</button>
+        <button class="btn-sub" id="btn-link" type="button">결과 링크 복사</button>
+        <button class="btn-sub" id="btn-image" type="button">이미지로 저장</button>
         <button class="btn-sub" id="btn-restart" type="button">다시 테스트하기</button>
       </div>
       <p class="copied-msg" id="copied-msg" role="status"></p>
@@ -839,6 +841,12 @@
     }).join("  |  ");
     $("copied-msg").textContent="";
 
+    // 공유 링크: ?type=코드&scores=앞쪽 4개 % — 열면 이 결과가 바로 보인다.
+    var frontPcts = results.map(function(r){ return r.frontPct; });
+    window.__shareLink = window.location.origin + window.location.pathname
+      + "?type=" + code + "&scores=" + frontPcts.join(",");
+    window.__lastResult = { code:code, info:info, results:results };
+
     window.__shareText =
       "[투자 DNA 테스트] 나는 "+code+", "+info.title+"!\n"
       + info.line + "\n"
@@ -846,7 +854,7 @@
           var ax=r.axis;
           return ax.title+": "+ax.front+"("+ax.frontName+") "+r.frontPct+"% vs "+ax.back+"("+ax.backName+") "+r.backPct+"% — "+r.intensity;
         }).join("\n")
-      + "\n너는 어떤 유형이야?";
+      + "\n너는 어떤 유형이야?\n결과 보기: " + window.__shareLink;
 
     show(scrResult);
 
@@ -880,6 +888,222 @@
       navigator.clipboard.writeText(text).then(done, fallback);
     } else { fallback(); }
   });
+
+  /* ---------- 공유: 결과 링크 + 결과 이미지 ---------- */
+  function resultsFromFrontPcts(frontPcts, code){
+    return AXES.map(function(ax,i){
+      var frontPct = frontPcts[i];
+      var codeLetter = code.charAt(i);
+      // 코드 글자와 %가 어긋나면(직접 URL을 고친 경우) 코드 쪽이 이기도록 뒤집는다.
+      if(codeLetter===ax.front && frontPct<50) frontPct = 100-frontPct;
+      if(codeLetter===ax.back && frontPct>50) frontPct = 100-frontPct;
+      var backPct = 100-frontPct;
+      var winner, winnerPct, tied=false;
+      if(frontPct>50){ winner=ax.front; winnerPct=frontPct; }
+      else if(frontPct<50){ winner=ax.back; winnerPct=backPct; }
+      else { tied=true; winnerPct=50; winner=codeLetter; }
+      return {axis:ax, sum:0, frontPct:frontPct, backPct:backPct,
+        winner:winner, winnerPct:winnerPct, tied:tied, intensity:intensityOf(winnerPct)};
+    });
+  }
+
+  function parseShareParams(){
+    var params = new URLSearchParams(window.location.search);
+    var type = (params.get("type")||"").toUpperCase();
+    if(!CODE_INFO[type]) return null;
+    var scores = [50,50,50,50];
+    var raw = params.get("scores");
+    if(raw){
+      var parts = raw.split(",").map(function(s){ return parseInt(s,10); });
+      if(parts.length===4 && parts.every(function(n){ return !isNaN(n) && n>=0 && n<=100; })) scores = parts;
+    }
+    return { code:type, scores:scores };
+  }
+
+  function copyText(text, okMsg){
+    var msg=$("copied-msg");
+    function done(){ msg.textContent=okMsg; }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ msg.textContent="복사가 안 되면 결과 화면을 캡처해서 공유해 주세요."; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  $("btn-link").addEventListener("click",function(){
+    var link = window.__shareLink || "";
+    if(!link){ $("copied-msg").textContent="결과 링크를 만들 수 없습니다. 테스트를 다시 해 주세요."; return; }
+    copyText(link, "결과 링크가 복사됐습니다. 링크를 열면 이 결과가 바로 보여요.");
+  });
+
+  /* ----- 결과 이미지 (1080×1350 카드, 캔버스로 직접 그린다) ----- */
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function wrapLines(ctx, text, maxW){
+    var lines=[], cur="";
+    for(var i=0;i<text.length;i++){
+      var ch=text.charAt(i);
+      var test=cur+ch;
+      if(ctx.measureText(test).width>maxW && cur.length>0){ lines.push(cur); cur=ch; }
+      else cur=test;
+    }
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  function ensureFonts(){
+    var loads=[];
+    try{
+      loads.push(document.fonts.load('800 96px "Pretendard Variable"'));
+      loads.push(document.fonts.load('800 66px "Pretendard Variable"'));
+      loads.push(document.fonts.load('700 32px "Pretendard Variable"'));
+      loads.push(document.fonts.load('600 30px "Pretendard Variable"'));
+    }catch(e){}
+    return Promise.race([
+      Promise.all(loads).then(function(){ return document.fonts.ready; }),
+      new Promise(function(res){ setTimeout(res,1500); })
+    ]);
+  }
+
+  function drawResultCard(){
+    var last = window.__lastResult;
+    if(!last) return null;
+    var code=last.code, info=last.info, results=last.results;
+    var W=1080, H=1350, PAD=100;
+    var canvas=document.createElement("canvas");
+    canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var NAVY="#0A1E3F", BLUE2="#5B9DFF", GOLD="#E3B341";
+    var INK="#FFFFFF", MUT="#A9B8D0", TRACK="#22304A";
+
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#12294F"); g.addColorStop(0.5,NAVY); g.addColorStop(1,"#081426");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    var y=76;
+    ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+    ctx.fillStyle=INK;
+    ctx.font='800 46px "Pretendard Variable", sans-serif';
+    ctx.fillText("FINVERSE", W/2, y);
+    y+=52;
+    ctx.fillStyle=GOLD;
+    ctx.font='700 28px "Pretendard Variable", sans-serif';
+    ctx.fillText("투 자 DNA 테 스 트", W/2, y);
+    y+=40;
+    ctx.fillStyle=GOLD;
+    rr(ctx, W/2-60, y, 120, 5, 2.5); ctx.fill();
+    y+=60;
+    ctx.fillStyle=MUT;
+    ctx.font='600 26px "Pretendard Variable", sans-serif';
+    ctx.fillText("나 의 투 자 유 형", W/2, y);
+    y+=40;
+    var bw=150, bh=172, gap=18;
+    var totalW=bw*4+gap*3, x0=(W-totalW)/2;
+    ctx.font='800 96px "Pretendard Variable", sans-serif';
+    for(var i=0;i<4;i++){
+      var x=x0+i*(bw+gap);
+      ctx.fillStyle="#16294D";
+      rr(ctx,x,y,bw,bh,20); ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.14)"; ctx.lineWidth=2;
+      rr(ctx,x,y,bw,bh,20); ctx.stroke();
+      ctx.fillStyle=INK;
+      ctx.fillText(code.charAt(i), x+bw/2, y+bh/2+36);
+    }
+    y+=bh+52;
+    ctx.fillStyle=INK;
+    ctx.font='800 66px "Pretendard Variable", sans-serif';
+    ctx.fillText(info.title, W/2, y);
+    y+=52;
+    ctx.fillStyle=MUT;
+    ctx.font='600 30px "Pretendard Variable", sans-serif';
+    var lines=wrapLines(ctx, info.line, W-PAD*2);
+    lines.slice(0,2).forEach(function(ln){
+      ctx.fillText(ln, W/2, y); y+=44;
+    });
+    y+=22;
+    results.forEach(function(r){
+      var ax=r.axis;
+      var leftWin = r.winner===ax.front;
+      ctx.textAlign="left";
+      ctx.fillStyle=MUT;
+      ctx.font='700 26px "Pretendard Variable", sans-serif';
+      ctx.fillText(ax.title, PAD, y);
+      ctx.textAlign="right";
+      ctx.fillStyle = (r.intensity==="경계") ? GOLD : MUT;
+      ctx.fillText(r.intensity, W-PAD, y);
+      y+=40;
+      ctx.textAlign="left";
+      ctx.font='700 30px "Pretendard Variable", sans-serif';
+      ctx.fillStyle = leftWin ? INK : MUT;
+      ctx.fillText(ax.front+" "+ax.frontName+" "+r.frontPct+"%", PAD, y);
+      ctx.textAlign="right";
+      ctx.fillStyle = leftWin ? MUT : INK;
+      ctx.fillText(r.backPct+"% "+ax.backName+" "+ax.back, W-PAD, y);
+      y+=26;
+      var barX=PAD, barW=W-PAD*2, barH=18, barY=y;
+      ctx.fillStyle=TRACK;
+      rr(ctx,barX,barY,barW,barH,9); ctx.fill();
+      ctx.save();
+      rr(ctx,barX,barY,barW,barH,9); ctx.clip();
+      ctx.fillStyle=BLUE2;
+      if(leftWin){
+        ctx.fillRect(barX,barY,barW*r.frontPct/100,barH);
+      } else {
+        ctx.fillRect(barX+barW*r.frontPct/100,barY,barW*r.backPct/100,barH);
+      }
+      ctx.restore();
+      y+=78;
+    });
+    ctx.textAlign="center";
+    ctx.fillStyle=INK;
+    ctx.font='800 34px "Pretendard Variable", sans-serif';
+    ctx.fillText("나는 "+code+", "+info.title+"! 너는?", W/2, y);
+    y+=48;
+    ctx.fillStyle=MUT;
+    ctx.font='600 26px "Pretendard Variable", sans-serif';
+    ctx.fillText("finverse-kr.github.io/finverse-investment-dna-test", W/2, y);
+    return canvas;
+  }
+
+  $("btn-image").addEventListener("click",function(){
+    var msg=$("copied-msg");
+    if(!window.__lastResult){ msg.textContent="이미지를 만들 결과가 없습니다. 테스트를 먼저 해 주세요."; return; }
+    msg.textContent="이미지를 만드는 중입니다…";
+    ensureFonts().then(function(){
+      var canvas=drawResultCard();
+      if(!canvas){ msg.textContent="이미지를 만들지 못했습니다."; return; }
+      canvas.toBlob(function(blob){
+        if(!blob){ msg.textContent="이미지를 만들지 못했습니다."; return; }
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);
+        a.download="dna-result-"+window.__lastResult.code+".png";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+        msg.textContent="결과 이미지가 저장됐습니다. 카톡·쓰레드에 올려 공유해 보세요.";
+      },"image/png");
+    });
+  });
+
+  /* ----- 공유 링크로 들어온 경우: 테스트 없이 결과를 바로 보여준다 ----- */
+  var shared = parseShareParams();
+  if(shared){
+    var sResults = resultsFromFrontPcts(shared.scores, shared.code);
+    var sCharKey = shared.code.charAt(0)+shared.code.charAt(1);
+    renderResult(sResults, shared.code, CHARACTERS[sCharKey], CODE_INFO[shared.code],
+      RISK[shared.code.charAt(2)], JUDGE[shared.code.charAt(3)]);
+  }
 })();
 </script>
 </body>
