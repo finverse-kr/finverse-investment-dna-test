@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>투자 DNA 테스트 — FINVERSE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#F5F6F8;
+    --surface:#FFFFFF;
+    --surface-2:#EEF1F5;
+    --ink:#101828;
+    --ink-2:#344054;
+    --muted:#667085;
+    --line:#E2E5EA;
+    --navy:#0A1E3F;
+    --blue:#2563EB;
+    --blue-soft:#DBE7FE;
+    --gold:#B7791F;
+    --gold-soft:#FEF3C7;
+    --track:#E8ECF1;
+    --track-2:#C3CEDD;
+    --shadow:0 1px 2px rgba(10,30,63,.05), 0 10px 30px rgba(10,30,63,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0B1220;
+      --surface:#121B2D;
+      --surface-2:#182338;
+      --ink:#EDF1F7;
+      --ink-2:#C6D0DF;
+      --muted:#93A1B7;
+      --line:#26324A;
+      --navy:#DCE7F7;
+      --blue:#6B9BFF;
+      --blue-soft:#1E3358;
+      --gold:#E3B341;
+      --gold-soft:#3A2E10;
+      --track:#22304A;
+      --track-2:#3D5176;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    line-height:1.55;letter-spacing:-.01em;
+  }
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 64px}
+
+  .brand{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 0 14px;border-bottom:1px solid var(--line);
+  }
+  .brand .logo{font-weight:800;font-size:15px;letter-spacing:.14em;color:var(--navy)}
+  .brand .logo b{color:var(--blue)}
+  .brand .tag{font-size:12px;color:var(--muted);font-weight:600}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.screen.on{animation:none}.fill-l,.fill-r{transition:none!important}}
+
+  /* intro */
+  .intro{padding:44px 0 8px}
+  .kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin:0 0 14px}
+  .intro h1{font-size:clamp(32px,7.4vw,46px);line-height:1.14;font-weight:800;margin:0 0 16px;color:var(--navy);letter-spacing:-.03em}
+  .intro h1 .hl{color:var(--blue)}
+  .intro .lead{font-size:16.5px;color:var(--ink-2);margin:0 0 8px;max-width:34em}
+  .intro .lead strong{color:var(--navy)}
+  .intro .sub{font-size:14px;color:var(--muted);margin:0 0 30px}
+  .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+  .meta-chip{
+    font-size:13px;font-weight:600;color:var(--ink-2);
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+  }
+  .btn-primary{
+    display:block;width:100%;border:0;border-radius:12px;background:var(--navy);
+    color:#fff;font-size:17px;font-weight:700;padding:17px 20px;min-height:56px;
+  }
+  @media (prefers-color-scheme: dark){.btn-primary{background:var(--blue);color:#0B1220}}
+  .btn-primary:active{transform:translateY(1px)}
+  .axis-preview{margin:38px 0 0;border-top:1px solid var(--line);padding-top:26px}
+  .axis-preview h2{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 16px}
+  .axis-list{display:grid;gap:0}
+  .axis-item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .axis-item:last-child{border-bottom:0}
+  .axis-num{font-size:13px;font-weight:800;color:var(--blue);min-width:26px}
+  .axis-item .t{font-weight:700;font-size:15.5px}
+  .axis-item .t .vs-letters{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--blue)}
+  .axis-item .d{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .code-example{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;font-size:14px;color:var(--ink-2);
+  }
+  .code-example .ex-code{font-size:22px;font-weight:800;letter-spacing:.18em;color:var(--navy)}
+  .code-example .ex-title{font-weight:800;color:var(--navy)}
+  .note-box{
+    margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;font-size:14px;color:var(--ink-2);
+  }
+  .note-box strong{color:var(--navy)}
+
+  /* quiz */
+  .quiz-head{padding:26px 0 0}
+  .progress-meta{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px}
+  .progress-meta .now{color:var(--navy);font-weight:800}
+  .progress{height:6px;background:var(--track);border-radius:99px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s ease;width:0}
+  .q-section{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--blue);margin:30px 0 8px}
+  .q-text{font-size:clamp(21px,5.4vw,26px);font-weight:800;line-height:1.4;color:var(--navy);margin:0 0 10px;letter-spacing:-.02em}
+  .q-help{font-size:13.5px;color:var(--muted);margin:0 0 22px}
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;gap:14px;align-items:center;text-align:left;width:100%;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:15px 18px;min-height:56px;font-size:15.5px;color:var(--ink);line-height:1.5;font-weight:600;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt:hover{border-color:var(--blue)}
+  .opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+  .opt .dot{
+    flex:0 0 auto;border-radius:50%;border:2px solid var(--track-2);background:transparent;
+    width:22px;height:22px;position:relative;
+  }
+  .opt .dot.d5{width:30px;height:30px}
+  .opt .dot.d4{width:25px;height:25px}
+  .opt .dot.d3{width:20px;height:20px}
+  .opt.sel .dot{border-color:var(--blue)}
+  .opt.sel .dot::after{
+    content:"";position:absolute;inset:4px;border-radius:50%;background:var(--blue);
+  }
+  .quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
+  .btn-ghost{
+    background:none;border:0;color:var(--muted);font-size:14.5px;font-weight:600;
+    padding:12px 8px;min-height:44px;
+  }
+  .btn-ghost:disabled{opacity:.35;cursor:default}
+  .quiz-hint{font-size:12.5px;color:var(--muted)}
+
+  /* result */
+  .result{padding:34px 0 0}
+  .result .kicker{margin-bottom:10px}
+  .code-hero{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:30px 24px 26px;text-align:center;margin-bottom:18px;
+  }
+  .code-hero .ch-label{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:0 0 16px}
+  .code-letters{display:flex;justify-content:center;gap:8px;margin:0 0 18px}
+  .code-letters .lb{
+    width:clamp(56px,15vw,72px);height:clamp(64px,17vw,84px);border-radius:12px;
+    background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(32px,9vw,44px);font-weight:800;letter-spacing:0;
+  }
+  @media (prefers-color-scheme: dark){.code-letters .lb{background:var(--blue);color:#0B1220}}
+  .code-title{font-size:clamp(24px,6.4vw,32px);font-weight:800;color:var(--navy);margin:0 0 4px;letter-spacing:-.03em;line-height:1.25}
+  .decode-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
+  .decode-chip{
+    font-size:12.5px;font-weight:600;color:var(--ink-2);
+    background:var(--surface-2);border-radius:999px;padding:6px 12px;
+  }
+  .decode-chip b{color:var(--blue);font-weight:800;margin-right:4px}
+
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:24px;margin-top:18px;
+  }
+  .card h3{font-size:16px;font-weight:800;color:var(--navy);margin:0 0 4px}
+  .card .card-sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+
+  .oneline-card{padding:22px 24px;text-align:center}
+  .oneline-card .ol-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin:0 0 8px}
+  .oneline-card .ol-text{font-size:17.5px;font-weight:700;color:var(--navy);margin:0;line-height:1.6}
+
+  .cmp{margin:0 0 26px}
+  .cmp:last-child{margin-bottom:4px}
+  .cmp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+  .cmp-axis{font-size:12.5px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+  .badge{
+    font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;letter-spacing:.02em;
+    background:var(--surface-2);color:var(--ink-2);white-space:nowrap;
+  }
+  .badge.edge{background:var(--gold-soft);color:var(--gold)}
+  .cmp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:10px}
+  .cmp-head .side{font-size:14.5px;font-weight:600;color:var(--muted)}
+  .cmp-head .side.win{color:var(--navy);font-size:16px;font-weight:800}
+  .cmp-head .side .pct{font-variant-numeric:tabular-nums}
+  .cmp-head .side.win .pct{color:var(--blue)}
+  .cmp-head .side .ltr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}
+  .cmp-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--track);gap:2px}
+  .cmp-bar .fill-l,.cmp-bar .fill-r{height:100%;transition:width .7s cubic-bezier(.22,.8,.3,1);min-width:0}
+  .cmp-bar .fill-l{background:var(--blue);border-radius:99px 4px 4px 99px}
+  .cmp-bar .fill-r{background:var(--track-2);border-radius:4px 99px 99px 4px;margin-left:auto}
+  .cmp-bar.flip .fill-l{background:var(--track-2)}
+  .cmp-bar.flip .fill-r{background:var(--blue)}
+  .cmp-note{font-size:12.5px;color:var(--muted);margin-top:7px}
+
+  .para-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .para-head h3{margin:0}
+  .para-tag{
+    font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;
+    background:var(--blue-soft);color:var(--blue);letter-spacing:.02em;
+  }
+  .para-def{font-size:15.5px;font-weight:700;color:var(--navy);margin:0 0 8px;line-height:1.6}
+  .desc-text{font-size:15px;color:var(--ink-2);margin:0;line-height:1.7}
+
+  .two-col{display:grid;gap:18px}
+  @media (min-width:620px){.two-col{grid-template-columns:1fr 1fr}.two-col .card{margin-top:18px}}
+  .list-card h3{margin-bottom:4px}
+  .list-card .card-sub{margin-bottom:14px}
+  .list-card ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  .list-card li{font-size:14.5px;color:var(--ink-2);padding-left:18px;position:relative;line-height:1.55}
+  .list-card li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--blue)}
+  .list-card.warn li::before{background:var(--gold)}
+  .list-card li .src{
+    display:inline-block;font-size:11px;font-weight:800;color:var(--blue);
+    background:var(--blue-soft);border-radius:6px;padding:1px 7px;margin-right:7px;vertical-align:1px;
+  }
+  .list-card.warn li .src{color:var(--gold);background:var(--gold-soft)}
+
+  .start-note{
+    margin-top:18px;border:1px solid var(--line);border-radius:18px;
+    background:var(--surface);padding:22px 24px;text-align:center;
+  }
+  .start-note p{font-size:16px;font-weight:800;color:var(--navy);margin:0 0 6px}
+  .start-note span{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+  .share-card{
+    margin-top:18px;border-radius:18px;padding:26px 24px;text-align:center;
+    background:var(--navy);color:#fff;
+  }
+  @media (prefers-color-scheme: dark){.share-card{background:#18294D}}
+  .share-card .sc-label{font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.65;margin:0 0 10px}
+  .share-card .sc-type{font-size:22px;font-weight:800;margin:0 0 4px}
+  .share-card .sc-code{font-size:clamp(38px,11vw,52px);font-weight:800;letter-spacing:.14em;margin:0 0 6px;line-height:1.1}
+  .share-card .sc-phrase{font-size:15.5px;font-weight:700;margin:0 0 8px;line-height:1.6}
+  .share-card .sc-line{font-size:13px;opacity:.8;margin:0;line-height:1.7}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  @media (min-width:520px){.actions{grid-template-columns:1fr 1fr}}
+  .btn-sub{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--navy);
+    border-radius:12px;font-size:15.5px;font-weight:700;padding:15px 18px;min-height:52px;width:100%;
+  }
+  .btn-sub:active{transform:translateY(1px)}
+  .btn-copy{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-copy{background:var(--blue);border-color:var(--blue);color:#0B1220}}
+  .copied-msg{font-size:13px;color:var(--blue);font-weight:700;text-align:center;min-height:20px;margin-top:10px}
+  .foot-note{font-size:12.5px;color:var(--muted);text-align:center;margin:26px auto 0;max-width:36em;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <div class="logo">FIN<b>VERSE</b></div>
+    <div class="tag">투자 DNA 테스트</div>
+  </header>
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen on" id="scr-intro">
+    <div class="intro">
+      <p class="kicker">나의 투자 성향 테스트</p>
+      <h1>나는 트레이더일까,<br />투자자일까<span class="hl">?</span></h1>
+      <p class="lead"><strong>나는 어떤 투자자인가</strong>, 그리고 <strong>나는 어디서 자주 넘어지는가</strong> — 24개 문항에 답하면 네 가지 축을 종합해 알파벳 4글자 코드와 칭호로 알려드립니다. 축마다 어느 쪽이 몇 %인지, 막대로 비교해서 보여드립니다.</p>
+      <p class="sub">결과는 진단이 아니라 출발점입니다. 유형에 서열은 없고, 종목을 추천하지도 않습니다.</p>
+      <div class="meta-row">
+        <span class="meta-chip">문항 24개</span>
+        <span class="meta-chip">약 3분</span>
+        <span class="meta-chip">5점 척도</span>
+        <span class="meta-chip">유형 16가지</span>
+      </div>
+      <button class="btn-primary" id="btn-start" type="button">테스트 시작하기</button>
+
+      <div class="axis-preview">
+        <h2>네 가지 축으로 나눠서 봅니다 — 전부 둘 중 하나입니다</h2>
+        <div class="axis-list">
+          <div class="axis-item"><span class="axis-num">01</span><div><div class="t">보유 기간 — <span class="vs-letters">T</span> 트레이딩 vs <span class="vs-letters">I</span> 인베스팅</div><div class="d">당일~며칠 안에 승부를 보는지(T), 몇 주~몇 년을 함께 가는지(I) 봅니다.</div></div></div>
+          <div class="axis-item"><span class="axis-num">02</span><div><div class="t">진입 방식 — <span class="vs-letters">S</span> 선별 vs <span class="vs-letters">F</span> 흐름</div><div class="d">확실한 자리를 기다렸다가 한 번에 들어가는지(S), 움직이는 흐름에 올라타 계속 대응하는지(F) 봅니다.</div></div></div>
+          <div class="axis-item"><span class="axis-num">03</span><div><div class="t">리스크 — <span class="vs-letters">C</span> 신중 vs <span class="vs-letters">A</span> 공격</div><div class="d">손실 한도를 먼저 정하는지(C), 확신이 들면 크게 거는지(A) 봅니다.</div></div></div>
+          <div class="axis-item"><span class="axis-num">04</span><div><div class="t">판단 근거 — <span class="vs-letters">H</span> 가격 vs <span class="vs-letters">V</span> 기업</div><div class="d">가격이 말하는 것(차트·거래량·수급)으로 판단하는지(H), 회사가 말하는 것(실적·재무·산업 변화·재료)으로 판단하는지(V) 봅니다.</div></div></div>
+        </div>
+      </div>
+
+      <div class="code-example">
+        <span class="ex-code">TSAV</span><br />
+        <span class="ex-title">“어닝 스나이퍼”</span> — 이런 식으로 나옵니다.<br />
+        T(트레이딩) · S(선별) · A(공격) · V(기업)를 합친 4글자 코드에, 코드마다 칭호가 붙습니다. 예를 들어 ISCV는 “복리 농부”입니다.
+      </div>
+
+      <div class="note-box">
+        <strong>답하는 법</strong><br />
+        문항마다 “전혀 아니다”부터 “매우 그렇다”까지 5단계 중 하나를 고르세요. 평소 습관대로, 생각나는 대로 답하는 게 가장 정확합니다. 어떤 축이 딱 반반(50%)으로 나오면, 그 축만 결정 문항을 하나 더 드립니다. 퍼센트는 50:50 그대로 두고, 결정 문항은 코드 글자만 정합니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="scr-quiz">
+    <div class="quiz-head">
+      <div class="progress-meta"><span><span class="now" id="q-now">1</span> / <span id="q-total">24</span></span><span id="q-section-label">투자 DNA 테스트</span></div>
+      <div class="progress"><i id="q-bar"></i></div>
+    </div>
+    <p class="q-section" id="q-kicker">Q1</p>
+    <h2 class="q-text" id="q-text"></h2>
+    <p class="q-help" id="q-help">평소 내 모습과 얼마나 가까운지 골라주세요.</p>
+    <div class="opts" id="q-opts"></div>
+    <div class="quiz-foot">
+      <button class="btn-ghost" id="btn-back" type="button">← 이전 문항</button>
+      <span class="quiz-hint">답을 고르면 다음으로 넘어갑니다</span>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="scr-result">
+    <div class="result">
+      <p class="kicker">당신의 투자 DNA</p>
+
+      <!-- 1. 코드 + 칭호 -->
+      <div class="code-hero">
+        <p class="ch-label">나의 투자 유형</p>
+        <div class="code-letters" id="code-letters" aria-label="투자 유형 코드"></div>
+        <h2 class="code-title" id="code-title"></h2>
+        <div class="decode-row" id="decode-row"></div>
+      </div>
+
+      <!-- 2. 4개 축 막대 + 강도 -->
+      <div class="card">
+        <h3>축별 비중</h3>
+        <p class="card-sub">네 가지 축마다 어느 쪽이 얼마나 더 높은지 비교했습니다. 막대는 왼쪽 글자(T·S·C·H)가 항상 왼쪽에 고정돼 있고, 내 코드에 들어간 쪽이 굵게 표시됩니다. 50~59%는 “경계” 구간이라, 반대 성향도 꽤 섞여 있다는 뜻입니다.</p>
+        <div id="bars"></div>
+      </div>
+
+      <!-- 3. 한 줄 설명 -->
+      <div class="card oneline-card">
+        <p class="ol-label">한 줄로 말하면</p>
+        <p class="ol-text" id="code-oneline"></p>
+      </div>
+
+      <!-- 4. 캐릭터 문단 -->
+      <div class="card">
+        <div class="para-head">
+          <h3 id="char-title">캐릭터</h3>
+          <span class="para-tag" id="char-period"></span>
+        </div>
+        <p class="para-def" id="char-def"></p>
+        <p class="desc-text" id="char-desc"></p>
+      </div>
+
+      <!-- 5. 리스크 문단 -->
+      <div class="card">
+        <div class="para-head">
+          <h3 id="risk-title">리스크 성향</h3>
+          <span class="para-tag">3번째 자리</span>
+        </div>
+        <p class="desc-text" id="risk-desc"></p>
+      </div>
+
+      <!-- 6. 판단 문단 -->
+      <div class="card">
+        <div class="para-head">
+          <h3 id="judge-title">판단 근거</h3>
+          <span class="para-tag">4번째 자리</span>
+        </div>
+        <p class="desc-text" id="judge-desc"></p>
+      </div>
+
+      <!-- 7. 강점 · 약점 · 자주 하는 실수 (조합) -->
+      <div class="two-col">
+        <div class="card list-card">
+          <h3>강점</h3>
+          <p class="card-sub">캐릭터 3개 + 리스크 1개 + 판단 1개</p>
+          <ul id="list-strength"></ul>
+        </div>
+        <div class="card list-card">
+          <h3>약점</h3>
+          <p class="card-sub">캐릭터 3개 + 리스크 1개 + 판단 1개</p>
+          <ul id="list-weak"></ul>
+        </div>
+      </div>
+
+      <div class="card list-card warn">
+        <h3>자주 하는 실수</h3>
+        <p class="card-sub">캐릭터 3개 + 리스크 1개 + 판단 1개 — 내가 어디서 자주 넘어지는지 보여줍니다.</p>
+        <ul id="list-mistake"></ul>
+      </div>
+
+      <!-- 8. 출발점 문구 -->
+      <div class="start-note">
+        <p>이 결과는 진단이 아니라 출발점입니다.</p>
+        <span>유형에 서열은 없으며, 특정 종목을 추천하지 않습니다. “경계” 구간이 많은 분은 시장 상황과 경험에 따라 성향이 달라질 수 있습니다.</span>
+      </div>
+
+      <!-- 9. 공유 카드 -->
+      <div class="share-card">
+        <p class="sc-label">내 유형은</p>
+        <p class="sc-code" id="sc-code"></p>
+        <p class="sc-type" id="sc-type"></p>
+        <p class="sc-phrase" id="sc-phrase"></p>
+        <p class="sc-line" id="sc-line"></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn-sub btn-copy" id="btn-copy" type="button">결과 복사해서 공유하기</button>
+        <button class="btn-sub" id="btn-restart" type="button">다시 테스트하기</button>
+      </div>
+      <p class="copied-msg" id="copied-msg" role="status"></p>
+
+      <p class="foot-note">핀버스 투자 DNA 테스트 — 성향을 아는 것이 공부의 출발점입니다.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- axes (v6) ---------- */
+  // 왼쪽 % = 50 + (합계 ÷ 12) × 50. 왼쪽 글자 문항은 그대로, 오른쪽 글자 문항은 부호를 뒤집어 더한다.
+  var AXES = [
+    { key:"TI", title:"보유 기간", front:"T", back:"I",
+      frontName:"트레이딩", backName:"인베스팅",
+      frontDesc:"당일~며칠", backDesc:"몇 주~몇 년" },
+    { key:"SF", title:"진입 방식", front:"S", back:"F",
+      frontName:"선별", backName:"흐름",
+      frontDesc:"확실한 자리를 기다렸다가 한 번에", backDesc:"움직이는 흐름에 올라타 계속 대응" },
+    { key:"CA", title:"리스크", front:"C", back:"A",
+      frontName:"신중", backName:"공격",
+      frontDesc:"손실 한도부터 정한다", backDesc:"확신이 들면 크게 건다" },
+    { key:"HV", title:"판단 근거", front:"H", back:"V",
+      frontName:"가격", backName:"기업",
+      frontDesc:"차트·거래량·수급", backDesc:"실적·재무·산업 변화·재료(뉴스·공시)" }
+  ];
+
+  /* ---------- questions (24, 축 구분 없이 섞은 순서) ---------- */
+  // axis: 0=T/I, 1=S/F, 2=C/A, 3=H/V / pole: 그 문항이 가리키는 성향 글자
+  var QUESTIONS = [
+    { axis:0, pole:"T", text:"매수 후 며칠 안에 원하는 움직임이 없으면 다른 종목으로 갈아탄다" },
+    { axis:1, pole:"F", text:"흐름이 살아 있으면 중간에라도 올라탄다" },
+    { axis:2, pole:"C", text:"들어가기 전에 얼마까지 잃을지부터 정한다" },
+    { axis:3, pole:"V", text:"실적 발표와 공시는 꼭 챙겨 읽는다" },
+    { axis:0, pole:"I", text:"1년 뒤 이 회사가 어떻게 돼 있을지를 먼저 생각하고 산다" },
+    { axis:1, pole:"S", text:"원하는 가격과 조건이 올 때까지 며칠이고 현금으로 기다린다" },
+    { axis:2, pole:"A", text:"큰 수익을 노릴 수 있다면 큰 손실 가능성도 감수한다" },
+    { axis:3, pole:"H", text:"회사를 잘 몰라도 차트가 좋으면 산다" },
+    { axis:0, pole:"T", text:"가능하면 그날 산 종목은 그날 정리한다" },
+    { axis:1, pole:"F", text:"시장에서 가장 뜨거운 곳에 있어야 마음이 편하다" },
+    { axis:2, pole:"C", text:"변동성이 큰 장에서는 비중을 줄이고 지켜본다" },
+    { axis:3, pole:"V", text:"무슨 사업을 하는지 한 줄로 설명 못 하는 종목은 안 산다" },
+    { axis:0, pole:"I", text:"계좌를 일주일 내내 안 열어볼 때도 있다" },
+    { axis:1, pole:"S", text:"관심 종목은 적게 두고, 대신 깊게 본다" },
+    { axis:2, pole:"A", text:"확신이 들면 비중을 크게 싣는다" },
+    { axis:3, pole:"H", text:"실적 발표보다 거래량·수급 변화를 먼저 본다" },
+    { axis:0, pole:"T", text:"목표 수익률에 도달하면 회사가 좋아도 일단 판다" },
+    { axis:1, pole:"F", text:"한 번에 다 사기보다 흐름을 보며 나눠 사고판다" },
+    { axis:2, pole:"C", text:"한 종목에 계좌의 20% 넘게 싣지 않는다" },
+    { axis:3, pole:"V", text:"같은 업종이면 차트보다 PER·PBR 같은 밸류에이션으로 고른다" },
+    { axis:0, pole:"I", text:"몇 달 동안 주가가 지지부진해도, 산 이유가 그대로면 계속 들고 간다" },
+    { axis:1, pole:"S", text:"이미 많이 오른 종목은 아무리 좋아 보여도 손대지 않는다" },
+    { axis:2, pole:"A", text:"레버리지(신용·선물 등)를 쓸 수 있다면 쓰는 편이다" },
+    { axis:3, pole:"H", text:"좋은 뉴스가 나와도 차트가 꺾이면 판다" }
+  ];
+
+  var SCALE = [
+    { label:"전혀 아니다", value:-2 },
+    { label:"아니다", value:-1 },
+    { label:"보통이다", value:0 },
+    { label:"그렇다", value:1 },
+    { label:"매우 그렇다", value:2 }
+  ];
+
+  /* ---------- tie-breakers (축이 정확히 50%일 때, v6) ---------- */
+  // 결정 문항은 코드 글자만 정한다. 퍼센트는 50:50 그대로, 강도는 "경계"로 표시한다.
+  var TIEBREAKERS = [
+    { text:"딱 한 종목만 들 수 있다면, 어느 쪽을 고르시겠어요?",
+      frontOpt:"오늘 움직일 종목", backOpt:"3년 뒤가 기대되는 종목" },
+    { text:"오늘 급등주를 놓쳤다면, 어떻게 하시겠어요?",
+      frontOpt:"다음 눌림목까지 기다린다", backOpt:"지금이라도 흐름에 올라탄다" },
+    { text:"둘 중 하나만 고른다면, 어느 쪽이 더 끌리나요?",
+      frontOpt:"90% 확률로 +10% 수익", backOpt:"30% 확률로 +40% 수익" },
+    { text:"매수 전에 딱 하나만 볼 수 있다면, 뭘 보시겠어요?",
+      frontOpt:"차트", backOpt:"최근 분기 실적" }
+  ];
+
+  /* ---------- characters (1·2번째 자리만 다룬다, v6) ---------- */
+  var CHARACTERS = {
+    "TS":{ name:"스나이퍼", period:"당일~며칠",
+      def:"확실한 자리 하나를 기다렸다가 쏘는 사수.",
+      desc:"매매 횟수가 적다. 대부분의 시간을 관찰하고 기다리는 데 쓰고, 미리 정해 둔 조건이 갖춰질 때만 들어간다. 들어가면 당일에서 며칠 안에 승부를 본다.",
+      strength:["아무 데나 들어가지 않아 불필요한 매매가 적다.","진입 근거가 분명해서 복기하기 쉽다.","현금으로 쉬는 시간을 불안해하지 않는다."],
+      weak:["조건에 집착하다 충분히 좋은 기회를 흘려보낸다.","오래 기다린 만큼 한 번의 진입에 기대가 커진다.","기다리는 시간이 길어지면 기준이 슬금슬금 느슨해진다."],
+      mistake:["기다리다 지쳐 조건이 덜 갖춰진 자리에 들어간다.","한 번 빗나간 뒤 바로 만회하려고 계획에 없던 매매를 한다.","“확실한 자리”라고 믿고 손실 기준을 정하지 않는다."] },
+    "TF":{ name:"스프린터", period:"당일",
+      def:"장이 열려 있는 동안만 뛰는 단거리 선수. 그날의 흐름에 올라타 그날 끝낸다.",
+      desc:"당일 청산이 원칙이다. 장중에 살아 있는 흐름을 따라 여러 번 들어가고 나온다. 다음 날로 포지션을 넘기지 않는다.",
+      strength:["오버나잇 리스크(밤사이 해외 증시·악재)를 지지 않는다.","매일 결과가 나와서 피드백이 빠르다.","흐름이 바뀌면 빠르게 방향을 바꾼다."],
+      weak:["장중 내내 화면에 묶인다. 체력과 집중력 소모가 크다.","매매 횟수가 많아 수수료·세금 부담이 커진다.","그날 흐름이 없어도 뭔가 하려고 억지 매매를 한다."],
+      mistake:["손실 난 종목을 “오늘만”이라는 원칙을 깨고 다음 날로 넘긴다.","오전 손실을 만회하려고 오후에 매매를 늘린다.","장 초반 변동성이 큰 구간에서 확인 없이 따라 들어간다."] },
+    "IF":{ name:"서퍼", period:"몇 주~몇 달",
+      def:"이미 일어난 파도에 올라타, 파도가 끝날 때까지 함께 가는 서퍼.",
+      desc:"바닥을 맞히려 하지 않는다. 방향이 확인된 흐름에 들어가고, 흐름이 끝났다는 신호가 오면 내린다. 매일 볼 필요가 없어 일과 병행할 수 있다.",
+      strength:["바닥과 꼭지를 맞히는 데 에너지를 쓰지 않는다.","큰 흐름 하나에서 수익을 길게 가져간다.","하루하루의 출렁임에 덜 흔들린다."],
+      weak:["확인한 뒤 들어가므로 초반 상승분은 놓친다.","흐름이 끝났는지 판단하기 어렵다.","방향 없이 오르내리는 장에서는 신호가 자주 엇갈린다."],
+      mistake:["흐름 끝물에 뒤늦게 올라탄다.","흐름이 꺾였는데 “다시 오겠지” 하며 버틴다.","작은 출렁임에 내렸다가 다시 타기를 반복한다."] },
+    "IS":{ name:"농부", period:"몇 달~몇 년",
+      def:"심을 자리와 때를 골라 심고, 시간이 키우게 두는 농부.",
+      desc:"매수 결정은 신중하게, 대신 한 번 사면 오래 가져간다. 매매하는 시간보다 고르는 시간이 훨씬 길다.",
+      strength:["매매 비용과 시간이 적게 든다.","단기 소음에 덜 흔들린다.","복리가 작동할 시간을 확보한다."],
+      weak:["잘못 고르면 오래 묶인다.","기다리는 동안 다른 기회를 놓친다(기회비용).","보유 이유를 다시 점검하는 일을 미루기 쉽다."],
+      mistake:["산 이유가 사라졌는데 “장기투자니까” 하며 버틴다.","사 놓고 점검하지 않는다.","심을 때를 고르다가 끝내 못 산다."] }
+  };
+
+  /* ---------- risk paragraphs (3번째 자리, v6) ---------- */
+  var RISK = {
+    "C":{ name:"신중",
+      desc:"수익보다 손실을 먼저 계산한다. 비중과 손실 한도를 정한 뒤에 들어간다.",
+      strength:"큰 손실이 드물어 계좌가 오래 살아남는다.",
+      weak:"확신이 드는 자리에서도 비중이 작아 수익이 제한된다.",
+      mistake:"조금 오르면 불안해서 너무 일찍 판다." },
+    "A":{ name:"공격",
+      desc:"기회라고 판단하면 크게 싣는다. 큰 수익을 위해 큰 변동을 받아들인다.",
+      strength:"맞았을 때 수익 폭이 크다.",
+      weak:"틀렸을 때 손실도 커서, 한 번의 큰 손실을 회복하는 데 오래 걸린다.",
+      mistake:"몇 번 연속으로 맞히면 비중을 계속 늘린다." }
+  };
+
+  /* ---------- judgment paragraphs (4번째 자리, v6) ---------- */
+  var JUDGE = {
+    "H":{ name:"가격",
+      desc:"가격·거래량·수급이 먼저다. 이유보다 시장의 반응을 믿는다.",
+      strength:"시장의 변화를 빨리 알아챈다.",
+      weak:"이유를 모르는 움직임에 휘둘릴 수 있다.",
+      mistake:"신호 하나만 보고 들어갔다가 가짜 돌파에 걸린다." },
+    "V":{ name:"기업",
+      desc:"회사의 숫자와 변화가 먼저다. 왜 사는지 설명할 수 있어야 산다.",
+      strength:"매수 이유가 분명해서 흔들릴 때 기준이 된다.",
+      weak:"시장이 그 가치를 알아주기까지 오래 걸릴 수 있다.",
+      mistake:"좋은 회사를 곧 좋은 주식으로 착각하고, 이미 가격에 반영됐는지 확인하지 않는다." }
+  };
+
+  /* ---------- 16 codes (v6 한 줄 설명) ---------- */
+  var CODE_INFO = {
+    "TSCH":{ title:"침묵의 스나이퍼", line:"차트 신호가 다 갖춰질 때까지 쏘지 않는다. 쏠 때도 손실 한도부터 정한다." },
+    "TSCV":{ title:"바닥 감별 스나이퍼", line:"기업의 숫자로 바닥을 확인한 자리에서만, 작은 비중으로 짧게 들어간다." },
+    "TSAH":{ title:"속사 스나이퍼", line:"기다리던 차트 자리가 오면 망설이지 않고 크게 쏜다." },
+    "TSAV":{ title:"어닝 스나이퍼", line:"실적 발표·공시처럼 기업 재료가 터지는 순간을 겨냥해 크게 건다." },
+    "TFCH":{ title:"칼손절 스프린터", line:"당일 흐름을 타되 손절선은 칼같이 지키고, 장 마감 전에 모두 정리한다." },
+    "TFCV":{ title:"팩트체크 스프린터", line:"당일 흐름을 타도, 오르는 이유(뉴스·공시)를 확인한 종목만 고른다." },
+    "TFAH":{ title:"풀악셀 스프린터", line:"장중 가장 강한 흐름에 크게 올라타 그날의 변동성을 수익으로 바꾼다." },
+    "TFAV":{ title:"테마 스프린터", line:"그날 뉴스와 테마가 붙은 종목에 과감히 올라타고, 당일 정리한다." },
+    "IFCH":{ title:"추세선 서퍼", line:"차트로 추세가 확인된 뒤에만 타고, 추세선을 벗어나면 내린다." },
+    "IFCV":{ title:"성장 서퍼", line:"실적이 좋아지는 기업의 상승 흐름을 몇 주~몇 달 함께 탄다." },
+    "IFAH":{ title:"빅웨이브 서퍼", line:"거래량이 터지며 큰 추세가 시작될 때 크게 올라탄다." },
+    "IFAV":{ title:"패러다임 서퍼", line:"산업의 판도가 바뀌는 흐름에 크게 올라타 길게 간다." },
+    "ISCH":{ title:"제철 농부", line:"오래 가져갈 종목이지만 심는 시기는 차트로 고르고, 나눠서 심는다." },
+    "ISCV":{ title:"복리 농부", line:"실적과 재무가 탄탄한 기업을 싸게 사서 오래 가져간다." },
+    "ISAH":{ title:"폭풍우 농부", line:"시장이 크게 흔들려 가격이 무너질 때, 차트상 큰 바닥에서 과감히 심는다." },
+    "ISAV":{ title:"텐배거 농부", line:"10배 성장할 수 있는 기업을 골라 크게 심고 오래 기른다." }
+  };
+
+  var LETTER_NAME = {
+    "T":"트레이딩","I":"인베스팅","S":"선별","F":"흐름",
+    "C":"신중","A":"공격","H":"가격","V":"기업"
+  };
+
+  /* ---------- state ---------- */
+  var answers = [];
+  var tieAnswers = {};
+  var tieQueue = [];
+  var phase = "main";
+  var current = 0;
+  var tiePos = 0;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var scrIntro=$("scr-intro"), scrQuiz=$("scr-quiz"), scrResult=$("scr-result");
+
+  function show(el){
+    [scrIntro,scrQuiz,scrResult].forEach(function(s){ s.classList.remove("on"); });
+    el.classList.add("on");
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+
+  function resetState(){
+    answers = new Array(QUESTIONS.length).fill(null);
+    tieAnswers = {}; tieQueue = []; phase="main"; current=0; tiePos=0;
+  }
+
+  /* ---------- quiz rendering ---------- */
+  function renderQ(){
+    var total = QUESTIONS.length;
+    $("q-total").textContent = total;
+    $("q-now").textContent = current+1;
+    $("q-section-label").textContent = "투자 DNA 테스트";
+    $("q-bar").style.width = (current/total*100)+"%";
+    $("q-kicker").textContent = "Q"+(current+1);
+    $("q-text").textContent = QUESTIONS[current].text;
+    $("q-help").textContent = "평소 내 모습과 얼마나 가까운지 골라주세요.";
+    var box = $("q-opts"); box.innerHTML="";
+    SCALE.forEach(function(s, idx){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="opt"+(answers[current]===s.value?" sel":"");
+      var dot=document.createElement("span");
+      dot.className="dot d"+(3+Math.abs(idx-2));
+      var lab=document.createElement("span"); lab.textContent=s.label;
+      b.appendChild(dot); b.appendChild(lab);
+      b.addEventListener("click",function(){ pickMain(s.value); });
+      box.appendChild(b);
+    });
+    $("btn-back").disabled = current===0;
+  }
+
+  function renderTie(){
+    var axisIdx = tieQueue[tiePos];
+    var ax = AXES[axisIdx];
+    var tb = TIEBREAKERS[axisIdx];
+    $("q-total").textContent = tieQueue.length;
+    $("q-now").textContent = tiePos+1;
+    $("q-section-label").textContent = "결정 문항";
+    $("q-bar").style.width = "100%";
+    $("q-kicker").textContent = "추가 문항 · "+ax.title+" 축이 딱 반반이었어요";
+    $("q-text").textContent = tb.text;
+    $("q-help").textContent = "퍼센트는 50:50 그대로 두고, 이 답으로 "+ax.title+" 축의 코드 글자만 정합니다.";
+    var box = $("q-opts"); box.innerHTML="";
+    var chosen = tieAnswers[axisIdx];
+    [
+      { side:"front", label:tb.frontOpt, letter:ax.front, name:ax.frontName },
+      { side:"back",  label:tb.backOpt,  letter:ax.back,  name:ax.backName }
+    ].forEach(function(o){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="opt"+(chosen===o.side?" sel":"");
+      var dot=document.createElement("span"); dot.className="dot d5";
+      var lab=document.createElement("span"); lab.textContent=o.label+" ("+o.letter+" · "+o.name+")";
+      b.appendChild(dot); b.appendChild(lab);
+      b.addEventListener("click",function(){ pickTie(o.side); });
+      box.appendChild(b);
+    });
+    $("btn-back").disabled = false;
+  }
+
+  function pickMain(v){
+    answers[current]=v;
+    var opts=document.querySelectorAll(".opt");
+    SCALE.forEach(function(s,idx){ if(opts[idx]) opts[idx].classList.toggle("sel", s.value===v); });
+    setTimeout(function(){
+      if(current < QUESTIONS.length-1){ current++; renderQ(); }
+      else {
+        $("q-bar").style.width="100%";
+        afterMain();
+      }
+    },180);
+  }
+
+  function pickTie(side){
+    var axisIdx = tieQueue[tiePos];
+    tieAnswers[axisIdx]=side;
+    setTimeout(function(){
+      if(tiePos < tieQueue.length-1){ tiePos++; renderTie(); }
+      else finish();
+    },180);
+  }
+
+  function axisSums(){
+    var sums=[0,0,0,0];
+    QUESTIONS.forEach(function(q,i){
+      var v = answers[i];
+      if(v===null) v=0;
+      var ax = AXES[q.axis];
+      sums[q.axis] += (q.pole===ax.front) ? v : -v;
+    });
+    return sums;
+  }
+
+  function afterMain(){
+    var sums = axisSums();
+    tieQueue = [];
+    sums.forEach(function(s,i){ if(s===0) tieQueue.push(i); });
+    if(tieQueue.length>0){
+      phase="tie"; tiePos=0; renderTie();
+    } else {
+      finish();
+    }
+  }
+
+  $("btn-back").addEventListener("click",function(){
+    if(phase==="tie"){
+      if(tiePos>0){ tiePos--; renderTie(); }
+      else { phase="main"; current=QUESTIONS.length-1; renderQ(); }
+    } else if(current>0){ current--; renderQ(); }
+  });
+
+  $("btn-start").addEventListener("click",function(){
+    resetState();
+    show(scrQuiz); renderQ();
+  });
+
+  /* ---------- scoring ---------- */
+  function intensityOf(winnerPct){
+    if(winnerPct>=90) return "매우 강함";
+    if(winnerPct>=75) return "뚜렷";
+    if(winnerPct>=60) return "보통";
+    return "경계";
+  }
+
+  function finish(){
+    var sums = axisSums();
+    var results = AXES.map(function(ax,i){
+      var frontPct = Math.round(50 + (sums[i]/12)*50);
+      var backPct = 100 - frontPct;
+      var winner, winnerPct, tied=false;
+      if(frontPct>50){ winner=ax.front; winnerPct=frontPct; }
+      else if(frontPct<50){ winner=ax.back; winnerPct=backPct; }
+      else {
+        // 동점: 퍼센트는 50:50 그대로, 결정 문항이 코드 글자만 정한다. 강도는 "경계".
+        tied=true; winnerPct=50;
+        winner = (tieAnswers[i]==="back") ? ax.back : ax.front;
+      }
+      return {
+        axis:ax, sum:sums[i], frontPct:frontPct, backPct:backPct,
+        winner:winner, winnerPct:winnerPct, tied:tied,
+        intensity:intensityOf(winnerPct)
+      };
+    });
+
+    var code = results.map(function(r){ return r.winner; }).join("");
+    var charKey = code.charAt(0)+code.charAt(1);
+    var character = CHARACTERS[charKey];
+    var info = CODE_INFO[code];
+    var risk = RISK[code.charAt(2)];
+    var judge = JUDGE[code.charAt(3)];
+
+    renderResult(results, code, character, info, risk, judge);
+  }
+
+  /* ---------- result rendering ---------- */
+  // 막대: 왼쪽 글자(T·S·C·H)는 항상 왼쪽 고정. 코드에 들어간 쪽을 굵게 표시한다.
+  function cmpHTML(r, idx){
+    var ax=r.axis;
+    var leftWin = r.winner===ax.front, rightWin = r.winner===ax.back;
+    var flip = rightWin ? " flip" : "";
+    var edge = r.winnerPct>=50 && r.winnerPct<=59;
+    var badgeCls = edge ? "badge edge" : "badge";
+    var badgeTxt = r.intensity + (edge ? " 구간" : "");
+    var note = "";
+    if(r.tied) note = "딱 반반(50:50)이라 결정 문항으로 "+r.winner+"("+LETTER_NAME[r.winner]+") 쪽으로 정해졌습니다. 퍼센트는 그대로 50:50입니다.";
+    else if(edge) note = "한쪽으로 살짝 기운 정도입니다. 반대 성향도 함께 갖고 있다고 보시면 됩니다.";
+    return '<div class="cmp">'
+      +'<div class="cmp-top"><span class="cmp-axis">0'+(idx+1)+' · '+ax.title+'</span>'
+      +'<span class="'+badgeCls+'">'+badgeTxt+'</span></div>'
+      +'<div class="cmp-head">'
+      +'<span class="side'+(leftWin?" win":"")+'"><span class="ltr">'+ax.front+'</span> '+ax.frontName+' <span class="pct">'+r.frontPct+'%</span></span>'
+      +'<span class="side'+(rightWin?" win":"")+'"><span class="pct">'+r.backPct+'%</span> '+ax.backName+' <span class="ltr">'+ax.back+'</span></span>'
+      +'</div>'
+      +'<div class="cmp-bar'+flip+'"><div class="fill-l" data-w="'+r.frontPct+'"></div><div class="fill-r" data-w="'+r.backPct+'"></div></div>'
+      +(note?'<p class="cmp-note">'+note+'</p>':"")
+      +'</div>';
+  }
+
+  function renderResult(results, code, character, info, risk, judge){
+    var lettersBox=$("code-letters"); lettersBox.innerHTML="";
+    code.split("").forEach(function(ch){
+      var s=document.createElement("span"); s.className="lb"; s.textContent=ch;
+      lettersBox.appendChild(s);
+    });
+    lettersBox.setAttribute("aria-label","투자 유형 코드 "+code);
+    $("code-title").textContent = info.title;
+
+    var dec=$("decode-row"); dec.innerHTML="";
+    code.split("").forEach(function(ch){
+      var chip=document.createElement("span"); chip.className="decode-chip";
+      var b=document.createElement("b"); b.textContent=ch;
+      chip.appendChild(b); chip.appendChild(document.createTextNode(LETTER_NAME[ch]));
+      dec.appendChild(chip);
+    });
+
+    $("bars").innerHTML = results.map(function(r,i){ return cmpHTML(r,i); }).join("");
+
+    $("code-oneline").textContent = info.line;
+
+    var charKey = code.charAt(0)+code.charAt(1);
+    $("char-title").textContent = "캐릭터 — "+character.name+" ("+charKey+")";
+    $("char-period").textContent = "보유 기간 "+character.period;
+    $("char-def").textContent = character.def;
+    $("char-desc").textContent = character.desc;
+
+    $("risk-title").textContent = "리스크 성향 — "+code.charAt(2)+" "+risk.name;
+    $("risk-desc").textContent = risk.desc;
+
+    $("judge-title").textContent = "판단 근거 — "+code.charAt(3)+" "+judge.name;
+    $("judge-desc").textContent = judge.desc;
+
+    // 강점·약점·실수 = 캐릭터 3개 + 리스크 1개 + 판단 1개
+    function fillCombo(id, charArr, riskText, judgeText){
+      var ul=$(id); ul.innerHTML="";
+      charArr.forEach(function(t){
+        var li=document.createElement("li"); li.textContent=t; ul.appendChild(li);
+      });
+      [
+        { src:"리스크", text:riskText },
+        { src:"판단", text:judgeText }
+      ].forEach(function(item){
+        var li=document.createElement("li");
+        var tag=document.createElement("span"); tag.className="src"; tag.textContent=item.src;
+        li.appendChild(tag);
+        li.appendChild(document.createTextNode(item.text));
+        ul.appendChild(li);
+      });
+    }
+    fillCombo("list-strength", character.strength, risk.strength, judge.strength);
+    fillCombo("list-weak", character.weak, risk.weak, judge.weak);
+    fillCombo("list-mistake", character.mistake, risk.mistake, judge.mistake);
+
+    $("sc-code").textContent = code;
+    $("sc-type").textContent = info.title;
+    $("sc-phrase").textContent = "나는 "+code+", "+info.title+"! 너는?";
+    $("sc-line").textContent = results.map(function(r){
+      var ax=r.axis;
+      return ax.front+" "+r.frontPct+"% · "+ax.back+" "+r.backPct+"%";
+    }).join("  |  ");
+    $("copied-msg").textContent="";
+
+    window.__shareText =
+      "[투자 DNA 테스트] 나는 "+code+", "+info.title+"!\n"
+      + info.line + "\n"
+      + results.map(function(r){
+          var ax=r.axis;
+          return ax.title+": "+ax.front+"("+ax.frontName+") "+r.frontPct+"% vs "+ax.back+"("+ax.backName+") "+r.backPct+"% — "+r.intensity;
+        }).join("\n")
+      + "\n너는 어떤 유형이야?";
+
+    show(scrResult);
+
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        document.querySelectorAll("[data-w]").forEach(function(el){
+          el.style.width = el.getAttribute("data-w")+"%";
+        });
+      });
+    });
+  }
+
+  $("btn-restart").addEventListener("click",function(){
+    resetState();
+    show(scrIntro);
+  });
+
+  $("btn-copy").addEventListener("click",function(){
+    var text = window.__shareText || "";
+    var msg=$("copied-msg");
+    function done(){ msg.textContent="결과가 복사됐습니다. 친구에게 붙여넣어 공유해 보세요."; }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ msg.textContent="복사가 안 되면 결과 화면을 캡처해서 공유해 주세요."; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
